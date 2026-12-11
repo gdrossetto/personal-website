@@ -1,0 +1,30 @@
+---
+import Layout from '../components/Layout.astro'
+import { ArrowRight } from '@lucide/astro'
+---
+
+<Layout
+  title="Página não encontrada"
+  description="Volte à página inicial da GR Web Solutions ou consulte o blog."
+  missing
+  contact={false}
+>
+  <div class="wrap inner">
+    <div class="eyebrow">Erro 404</div>
+    <h1>
+      Página não <em>encontrada.</em>
+    </h1>
+    <p class="intro-text">
+      O endereço pode ter mudado. Se você procurava um artigo antigo, consulte os textos disponíveis
+      no blog.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="/">
+        Voltar ao início <ArrowRight size={18} />
+      </a>
+      <a class="btn outline" href="/blog/">
+        Ir para o blog
+      </a>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,47 @@
+---
+import Layout from '../components/Layout.astro'
+import { email } from '../site'
+---
+
+<Layout
+  title="Privacidade"
+  description="Entenda o uso de dados no site da GR Web Solutions e saiba como falar conosco sobre privacidade."
+>
+  <article class="wrap inner prose">
+    <div class="eyebrow">GR Web Solutions</div>
+    <h1>Privacidade</h1>
+    <p>
+      Esta página explica como a GR Web Solutions trata dados em seu site institucional. Os sites do
+      Volta e do MenuQR têm fluxos próprios. As demonstrações na página inicial usam dados fictícios
+      e não criam contas.
+    </p>
+    <h2>Quando você entra em contato</h2>
+    <p>
+      Usamos seu nome, e-mail e descrição do projeto para responder à sua solicitação e preparar uma
+      proposta. Não inclua senhas, dados sensíveis ou informações dos seus clientes.
+    </p>
+    <p>
+      Quando você usa a opção de preparar um e-mail, o rascunho é criado no seu aparelho e você
+      decide se quer enviá-lo. No envio direto pelo formulário, usamos a Cloudflare para verificar
+      abusos e a Resend para entregar a mensagem. Se escolher o WhatsApp, você será encaminhado para
+      esse serviço.
+    </p>
+    <h2>Funcionamento do site</h2>
+    <p>
+      A hospedagem pode processar dados técnicos como endereço IP, horário e navegador para entregar
+      as páginas e proteger o serviço. Alguns fornecedores podem processar dados fora do Brasil.
+    </p>
+    <h2>Cookies opcionais</h2>
+    <p>
+      O Google Analytics só é ativado se você permitir a análise. Ele usa cookies para medir visitas
+      e interações. Salvamos sua escolha no navegador. Para alterá-la, use a opção “Cookies” no
+      rodapé. Recusar não impede o uso do site.
+    </p>
+    <h2>Prazo e solicitações</h2>
+    <p>
+      Mantemos as mensagens enquanto forem necessárias para atender seu pedido, acompanhar uma
+      proposta ou cumprir obrigações legais. Para pedir acesso, correção ou exclusão de dados ou
+      tirar dúvidas, escreva para <a href={'mailto:' + email}>{email}</a>.
+    </p>
+  </article>
+</Layout>

@@ -1,0 +1,108 @@
+---
+import Layout from '../components/Layout.astro'
+import Services from '../components/Services.astro'
+import { ArrowUpRight } from '@lucide/astro'
+---
+
+<Layout
+  title="Desenvolvimento de sites e sistemas web"
+  description="Sites, lojas virtuais, aplicações e integrações para a sua empresa. Conheça os serviços, veja como trabalhamos e solicite uma proposta."
+>
+  <div class="wrap inner">
+    <div class="eyebrow">Desenvolvimento sob medida</div>
+    <h1>
+      O que você quer <em>construir?</em>
+    </h1>
+    <p class="intro-text">
+      Pode ser um site para lançar sua marca, um sistema para organizar o trabalho ou uma ideia de
+      produto. Ajudamos você a decidir por onde começar.
+    </p>
+    <a class="btn primary" href="/contato/">
+      Contar minha ideia <ArrowUpRight size={18} />
+    </a>
+    <section class="details" aria-label="Serviços de desenvolvimento">
+      <Services detail />
+    </section>
+    <section class="process">
+      <h2 class="section-label">Como trabalhamos</h2>
+      <ol>
+        <li>
+          <strong>01 · Definição</strong>
+          <p>
+            Conversamos sobre o problema e combinamos o que entra na primeira entrega, com prazo e
+            orçamento.
+          </p>
+        </li>
+        <li>
+          <strong>02 · Desenvolvimento</strong>
+          <p>
+            Você experimenta as telas, acompanha a implementação e dá feedback antes da publicação.
+          </p>
+        </li>
+        <li>
+          <strong>03 · Lançamento</strong>
+          <p>
+            Testamos a solução, publicamos no seu domínio e orientamos sua equipe. Você pode
+            contratar suporte contínuo.
+          </p>
+        </li>
+      </ol>
+    </section>
+  </div>
+</Layout>
+<style is:global>
+  .details {
+    margin: 72px 0 96px;
+  }
+  .details .service-list {
+    display: block;
+  }
+  .service.detail {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    gap: 4vw;
+    padding-block: 44px;
+    border-block-start: 1px solid var(--rule);
+  }
+  .service.detail h3 {
+    margin-top: 0;
+  }
+  .detail ul {
+    margin-top: 18px;
+    line-height: 1.9;
+    letter-spacing: -0.018em;
+  }
+  .detail li:before {
+    content: '+';
+    margin-right: 10px;
+    color: var(--blue);
+  }
+  .service-approach .btn {
+    margin-top: 22px;
+  }
+  .process ol {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4vw;
+  }
+  .process strong {
+    display: block;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    font-size: 1.42rem;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 760px) {
+    .process ol,
+    .service.detail {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .details {
+      margin: 48px 0;
+    }
+    .service.detail {
+      padding-block: 32px;
+    }
+  }
+</style>

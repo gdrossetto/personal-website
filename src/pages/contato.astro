@@ -1,0 +1,290 @@
+---
+import Layout from '../components/Layout.astro'
+import { email, whatsapp, services } from '../site'
+import { ArrowUpRight, Mail, MessageCircle, Check } from '@lucide/astro'
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+---
+
+<Layout
+  title="Fale conosco"
+  description="Descreva o seu projeto de site, sistema ou automação. Peça uma proposta à GR Web Solutions por e-mail ou WhatsApp."
+  contact={false}
+>
+  <div class="wrap inner inner-grid">
+    <div>
+      <div class="eyebrow">Contato</div>
+      <h1>
+        Conte sua <em>ideia.</em>
+      </h1>
+      <p class="intro-text">
+        O que você quer construir e para quem? Uma breve descrição já ajuda a pensar nos próximos
+        passos.
+      </p>
+      <div class="channels">
+        <a href={'mailto:' + email}>
+          <Mail size={20} />
+          {email}
+        </a>
+        <a href={whatsapp}>
+          <MessageCircle size={20} /> Conversar pelo WhatsApp <ArrowUpRight size={16} />
+        </a>
+      </div>
+    </div>
+    <section class="sheet">
+      <form
+        id="inquiry"
+        method="post"
+        action="/api/contato"
+        data-email={email}
+        data-direct={siteKey ? 'yes' : 'no'}
+      >
+        <label>
+          Seu nome
+          <input
+            name="name"
+            autocomplete="name"
+            maxlength="90"
+            placeholder="Nome e sobrenome"
+            required
+          />
+        </label>
+        <label>
+          Seu e-mail
+          <input
+            type="email"
+            name="email"
+            autocomplete="email"
+            maxlength="254"
+            placeholder="voce@empresa.com.br"
+            required
+          />
+        </label>
+        <label>
+          Do que você precisa?
+          <select name="project">
+            <option value="">Ainda estou definindo</option>
+            {services.map((s) => (
+              <option value={s.key}>{s.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Sobre o projeto
+          <textarea
+            name="message"
+            minlength="10"
+            maxlength="1500"
+            rows="4"
+            placeholder="Hoje fazemos… Queremos melhorar…"
+            required
+          ></textarea>
+        </label>
+        {siteKey && (
+          <div
+            class="cf-turnstile"
+            data-size="flexible"
+            data-sitekey={siteKey}
+            data-action="contato"
+          ></div>
+        )}
+        <p id="hint">
+          {siteKey
+            ? 'Usamos esses dados para responder ao seu pedido.'
+            : 'Vamos abrir um rascunho no seu aplicativo de e-mail. Revise e envie por lá.'}{' '}
+          <a href="/privacidade/">Privacidade</a>
+        </p>
+        <button class="btn primary" type="submit">
+          <span>{siteKey ? 'Enviar pedido' : 'Preparar e-mail'}</span>
+          <ArrowUpRight size={18} />
+        </button>
+        <p role="status" id="status"></p>
+        <button class="btn outline compact" type="button" id="copy" hidden>
+          Copiar mensagem
+        </button>
+      </form>
+      <div id="sent" tabindex="-1" hidden>
+        <Check />
+        <h2>Pedido enviado.</h2>
+        <p>Obrigado pelo contato. Vamos responder pelo e-mail informado.</p>
+      </div>
+      <noscript>
+        <p>Para falar com a GR, use o e-mail ou o WhatsApp acima.</p>
+        <style>
+          #inquiry {
+            display: none;
+          }
+        </style>
+      </noscript>
+    </section>
+  </div>
+  {siteKey && (
+    <script
+      is:inline
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async
+      defer
+    ></script>
+  )}
+</Layout>
+<script>
+  import { formatInquiry, isInquiry } from '../contact'
+  const form = document.querySelector<HTMLFormElement>('#inquiry')!
+  const select = form.querySelector('select')!
+  const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!
+  const copy = form.querySelector<HTMLButtonElement>('#copy')!
+  const status = form.querySelector<HTMLElement>('#status')!
+  const inquiry = () => ({
+    name: form.querySelector<HTMLInputElement>('[name=name]')!.value.trim(),
+    email: form.querySelector<HTMLInputElement>('[name=email]')!.value.trim(),
+    project: select.selectedOptions[0].text,
+    message: form.querySelector('textarea')!.value.trim(),
+  })
+  const project = new URLSearchParams(location.search).get('projeto')
+  if ([...select.options].some((o) => o.value === project)) select.value = project!
+  copy.onclick = async () => {
+    const { body, subject } = formatInquiry(inquiry())
+    try {
+      await navigator.clipboard.writeText(subject + '\n\n' + body)
+      status.textContent = 'Mensagem copiada. Envie para ' + form.dataset.email + '.'
+    } catch {
+      status.textContent = 'Copie o texto do formulário e envie para ' + form.dataset.email + '.'
+    }
+  }
+  function fallback(message: string) {
+    form.dataset.direct = 'no'
+    submit.querySelector('span')!.textContent = 'Preparar e-mail'
+    status.textContent = message
+    copy.hidden = false
+  }
+  form.onsubmit = async (event) => {
+    event.preventDefault()
+    const data = inquiry()
+    if (!isInquiry(data)) {
+      status.textContent = 'Confira seu nome, o e-mail e a descrição de pelo menos 10 caracteres.'
+      return
+    }
+    if (form.dataset.direct !== 'yes') {
+      const { subject, body } = formatInquiry(data)
+      fallback(
+        'Se o aplicativo não abriu, copie a mensagem e envie para ' + form.dataset.email + '.',
+      )
+      location.href =
+        'mailto:' +
+        form.dataset.email +
+        '?subject=' +
+        encodeURIComponent(subject) +
+        '&body=' +
+        encodeURIComponent(body)
+      return
+    }
+    const token = new FormData(form).get('cf-turnstile-response')
+    if (!token) {
+      fallback('Não foi possível confirmar a verificação. Continue pelo seu e-mail.')
+      return
+    }
+    submit.disabled = true
+    status.textContent = 'Enviando seu pedido…'
+    try {
+      const response = await fetch('/api/contato', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, token }),
+        signal: AbortSignal.timeout(20000),
+      })
+      if (!response.ok || !(await response.json()).ok) throw new Error()
+      form.hidden = true
+      const sent = document.querySelector<HTMLElement>('#sent')!
+      sent.hidden = false
+      sent.focus()
+    } catch {
+      fallback('Não conseguimos confirmar o envio. Você pode enviar pelo seu e-mail.')
+    } finally {
+      submit.disabled = false
+    }
+  }
+</script>
+<style>
+  h1 {
+    font-size: clamp(3.3rem, 5.8vw, 5.4rem);
+  }
+  .channels {
+    display: grid;
+    gap: 10px;
+  }
+  .channels a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    font-size: clamp(14px, 1.4vw, 17px);
+  }
+  .channels svg,
+  .channels a:hover {
+    color: var(--blue);
+  }
+  .sheet {
+    min-width: 0;
+    padding: clamp(22px, 3.5vw, 48px);
+    border: 1px solid var(--rule);
+    background: #fff;
+    border-radius: 24px;
+  }
+  form:not([hidden]) {
+    display: grid;
+    gap: 21px;
+  }
+  label {
+    display: grid;
+    gap: 8px;
+    font-weight: 560;
+    font-size: 15px;
+    min-width: 0;
+  }
+  input,
+  select,
+  textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #c7c8ca;
+    border-radius: 11px;
+    background: #fbfaf8;
+    color: var(--ink);
+    padding: 12px 14px;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 110px;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  form p {
+    font-size: 14px;
+  }
+  form p a {
+    text-decoration: underline;
+  }
+  button[type='submit'] {
+    width: 100%;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  #status:empty,
+  [hidden] {
+    display: none;
+  }
+  #sent h2 {
+    font-size: 2.5rem;
+    margin: 12px 0;
+  }
+</style>

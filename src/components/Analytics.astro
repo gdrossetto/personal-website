@@ -1,0 +1,69 @@
+<button id="preferences">Cookies</button>
+<dialog id="privacy-choice" aria-labelledby="privacy-title">
+  <h3 id="privacy-title">Cookies de análise</h3>
+  <p>
+    Com sua permissão, usamos o Google Analytics para entender quais páginas e produtos despertam
+    interesse. Você pode mudar sua escolha no rodapé.
+  </p>
+  <form method="dialog" class="actions">
+    <button value="no" class="btn outline">
+      Recusar
+    </button>
+    <button value="yes" class="btn dark">
+      Permitir análise
+    </button>
+  </form>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#privacy-choice')!
+  const preference = 'gr-analytics'
+  const id = 'G-PDCXXSWEME'
+  function enable() {
+    if (
+      location.hostname !== 'grwebsolutions.com.br' &&
+      location.hostname !== 'www.grwebsolutions.com.br'
+    )
+      return
+    if (document.getElementById('analytics-tag')) return
+    const dataLayer: IArguments[] = []
+    Object.assign(window, { dataLayer })
+    function gtag(..._args: unknown[]) {
+      dataLayer.push(arguments)
+    }
+    gtag('js', new Date())
+    gtag('config', id, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      cookie_domain: location.hostname,
+    })
+    const tag = document.createElement('script')
+    tag.id = 'analytics-tag'
+    tag.async = true
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
+    document.head.append(tag)
+  }
+  try {
+    if (localStorage.getItem(preference) === 'yes') enable()
+  } catch {}
+  document.querySelector('#preferences')!.addEventListener('click', () => {
+    dialog.returnValue = ''
+    dialog.showModal()
+  })
+  dialog.addEventListener('close', () => {
+    const choice = dialog.returnValue
+    if (!choice) return
+    try {
+      localStorage.setItem(preference, choice)
+    } catch {}
+    if (choice === 'yes') enable()
+    else {
+      for (const cookie of document.cookie.split(';')) {
+        const name = cookie.trim().split('=')[0]
+        if (name === '_ga' || name.startsWith('_ga_')) {
+          document.cookie = name + '=; Max-Age=0; path=/; domain=' + location.hostname
+        }
+      }
+      if (document.getElementById('analytics-tag')) location.reload()
+    }
+  })
+</script>

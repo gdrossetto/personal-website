@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://grwebsolutions.com.br/sitemap-index.xml

@@ -1,0 +1,140 @@
+---
+import Layout from '../components/Layout.astro'
+import Services from '../components/Services.astro'
+import { ArrowDown, ArrowUpRight, ArrowRight, Repeat2, QrCode } from '@lucide/astro'
+import { LoyaltyDemo, MenuDemo } from '../components/Demos'
+import { products } from '../site'
+import '../styles/home.css'
+---
+
+<Layout
+  title="Produtos digitais e desenvolvimento web"
+  description="Conheça o Volta e o MenuQR. A GR Web Solutions também desenvolve sites, sistemas web e automações sob medida para empresas de todo o Brasil."
+>
+  <section class="wrap hero">
+    <div class="hero-content">
+      <div class="eyebrow">Estúdio independente de software</div>
+      <h1>
+        Produtos digitais.
+        <br />
+        Sites <em>sob medida.</em>
+      </h1>
+      <p>
+        Criamos o <a href="#volta">Volta</a> e o <a href="#menuqr">MenuQR</a> para facilitar o dia a
+        dia de empresas. Também desenvolvemos sites e sistemas para a sua empresa.
+      </p>
+      <div class="actions">
+        <a href="#produtos" class="btn primary">
+          Ver produtos <ArrowDown size={18} />
+        </a>
+        <a href="/contato/" class="btn outline">
+          Tenho um projeto <ArrowUpRight size={18} />
+        </a>
+      </div>
+    </div>
+    <div class="sculpture" aria-hidden="true">
+      <img width="1400" height="1285" fetchpriority="high" src="/images/forma.webp" alt="" />
+    </div>
+  </section>
+  <section id="produtos" class="wrap products" aria-labelledby="products-title">
+    <h2 class="section-label" id="products-title">
+      Nossos produtos
+    </h2>
+    <div class="product-layout">
+      <article class="product volta" id="volta">
+        <div class="product-copy">
+          <h3>
+            <span>
+              <Repeat2 size={25} stroke-width={2.4} />
+            </span>
+            volta
+          </h3>
+          <h4>Um motivo para o cliente voltar.</h4>
+          <p>
+            Cartão fidelidade digital com a marca da sua loja. O cliente abre pelo QR, junta
+            carimbos e acompanha a recompensa no celular.
+          </p>
+        </div>
+        <div class="stage">
+          <LoyaltyDemo client:visible />
+        </div>
+        <div class="product-end">
+          <a class="btn" href={products.Volta}>
+            Conhecer o Volta <ArrowUpRight size={18} />
+          </a>
+          <span>7 dias grátis, sem cartão</span>
+        </div>
+      </article>
+      <article class="product menuqr" id="menuqr">
+        <div class="product-copy">
+          <h3>
+            <span>
+              <QrCode size={24} />
+            </span>
+            MenuQR
+          </h3>
+          <h4>Seu cardápio a um QR de distância.</h4>
+          <p>
+            Atualize itens e preços sem reimprimir o cardápio. Comece do zero ou importe uma foto ou
+            PDF com IA no plano profissional.
+          </p>
+        </div>
+        <div class="stage">
+          <MenuDemo client:visible />
+        </div>
+        <div class="product-end">
+          <a class="btn" href={products.MenuQR}>
+            Conhecer o MenuQR <ArrowUpRight size={18} />
+          </a>
+          <span>Plano gratuito disponível</span>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="solucoes" class="wrap block-section">
+    <div class="section-label">Desenvolvimento</div>
+    <div class="section-top">
+      <h2>
+        O que podemos criar <em>com você?</em>
+      </h2>
+      <a class="btn outline" href="/desenvolvimento/">
+        Ver serviços <ArrowRight size={18} />
+      </a>
+    </div>
+    <Services />
+  </section>
+  <section class="about-band" id="sobre">
+    <div class="wrap">
+      <div class="section-label">Sobre a GR</div>
+      <div class="intro-pair">
+        <h2>
+          Quem cria também <em>cuida.</em>
+        </h2>
+        <div>
+          <p>
+            Publicar a primeira versão é só o começo. A gente acompanha o uso, corrige o que
+            atrapalha e melhora cada detalhe. É assim que cuidamos dos nossos produtos e dos
+            projetos dos clientes.
+          </p>
+          <a class="btn outline" href="/sobre/">
+            Conheça o estúdio <ArrowRight size={18} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+<script>
+  const art = document.querySelector<HTMLElement>('.sculpture')!
+  const motion = matchMedia('(prefers-reduced-motion: no-preference) and (pointer: fine)')
+  art.onpointermove = (e) => {
+    if (!motion.matches) return
+    const box = art.getBoundingClientRect()
+    art.style.setProperty('--turn', ((e.clientX - box.left) / box.width - 0.5) * 16 + 'deg')
+    art.style.setProperty('--tilt', ((e.clientY - box.top) / box.height - 0.5) * -16 + 'deg')
+  }
+  art.onpointerleave = () => {
+    art.style.removeProperty('--turn')
+    art.style.removeProperty('--tilt')
+  }
+</script>

@@ -1,0 +1,38 @@
+---
+import { PanelsTopLeft, Blocks, Workflow, ArrowUpRight } from '@lucide/astro'
+import { services } from '../site'
+const icons = [PanelsTopLeft, Blocks, Workflow]
+const { detail = false } = Astro.props
+---
+
+<div class="service-list">
+  {services.map((service, i) => {
+    const Icon = icons[i]
+    return (
+      <article class:list={['service', { detail }]} id={service.key}>
+        <div class="service-icon">
+          <Icon size={26} stroke-width={1.6} />
+        </div>
+        <div>
+          <h3>{service.name}</h3>
+          <p>{service.text}</p>
+          {detail && (
+            <ul>
+              {service.deliverables.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {detail && (
+          <div class="service-approach">
+            <p>{service.approach}</p>
+            <a class="btn outline compact" href={'/contato/?projeto=' + service.key}>
+              Pedir orçamento <ArrowUpRight size={17} />
+            </a>
+          </div>
+        )}
+      </article>
+    )
+  })}
+</div>

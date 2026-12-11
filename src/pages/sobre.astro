@@ -1,0 +1,91 @@
+---
+import Layout from '../components/Layout.astro'
+import { ArrowUpRight, ArrowRight } from '@lucide/astro'
+import { social } from '../site'
+---
+
+<Layout
+  title="Sobre o estúdio"
+  description="Conheça a GR Web Solutions, o estúdio independente fundado por Gabriel Rossetto por trás do Volta e do MenuQR."
+>
+  <div class="wrap inner">
+    <div class="eyebrow">Sobre a GR</div>
+    <h1>
+      Um estúdio, <em>duas frentes.</em>
+    </h1>
+    <div class="inner-grid">
+      <div class="identity">
+        <img src="/images/forma.webp" alt="" width="1400" height="1285" />
+      </div>
+      <div class="bio">
+        <h2>Gabriel Rossetto</h2>
+        <p class="role">Fundador e engenheiro de software</p>
+        <p>
+          Minha experiência em projetos no Itaú e na Booking.com me ensinou a olhar para as pequenas
+          decisões que tornam um produto fácil de usar.
+        </p>
+        <p>
+          Na GR Web Solutions, desenvolvemos nossos próprios produtos e trabalhamos com empresas de
+          todo o Brasil em projetos sob medida.
+        </p>
+        <p>
+          O que aprendemos em uma frente ajuda na outra. Observamos como as pessoas usam o software
+          no dia a dia e simplificamos as etapas que tomam tempo. É esse cuidado que orienta o nosso
+          trabalho.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="/#produtos">
+            Ver produtos <ArrowRight size={17} />
+          </a>
+          <a class="btn outline" href={social.LinkedIn}>
+            LinkedIn da GR <ArrowUpRight size={17} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+<style>
+  .inner-grid {
+    margin-top: 52px;
+    align-items: center;
+  }
+  .identity {
+    background: #e2e5ff;
+    border-radius: 28px;
+    overflow: hidden;
+    aspect-ratio: 1.13;
+    display: grid;
+    place-items: center;
+  }
+  .identity img {
+    width: 109%;
+    max-width: none;
+    transform: translate(8%, 8%) rotate(50deg);
+  }
+  .bio h2 {
+    font-size: clamp(2rem, 3.6vw, 3.5rem);
+  }
+  .role {
+    color: var(--blue);
+    font-size: 1rem;
+    margin-top: 6px;
+  }
+  .bio p + p {
+    margin-top: 20px;
+  }
+  .bio .actions {
+    margin-top: 32px;
+  }
+  @media (max-width: 760px) {
+    .identity {
+      aspect-ratio: 2.2;
+    }
+    .inner-grid {
+      margin-top: 32px;
+    }
+    .identity img {
+      transform: translate(8%, -19%) rotate(50deg);
+    }
+  }
+</style>

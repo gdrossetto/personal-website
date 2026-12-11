@@ -1,0 +1,161 @@
+---
+import { ArrowUpRight, Menu, X, ArrowRight, ArrowUp } from '@lucide/astro'
+import Logo from './Logo.astro'
+import Analytics from './Analytics.astro'
+import { email, social, products, whatsapp } from '../site'
+import '@fontsource/instrument-serif/latin-400-italic.css'
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import '../styles/site.css'
+interface Props {
+  title: string
+  description: string
+  contact?: boolean
+  article?: boolean
+  missing?: boolean
+}
+const { title, description, contact = true, article = false, missing = false } = Astro.props
+const pageTitle = title + ' · GR Web Solutions'
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const pages = [
+  ['Produtos', '/#produtos'],
+  ['Desenvolvimento', '/desenvolvimento/'],
+  ['Sobre', '/sobre/'],
+]
+const groups = [
+  { label: 'Produtos', links: Object.entries(products) },
+  {
+    label: 'Estúdio',
+    links: [
+      ['Desenvolvimento', '/desenvolvimento/'],
+      ['Sobre a GR', '/sobre/'],
+      ['Blog', '/blog/'],
+    ],
+  },
+  {
+    label: 'Contato',
+    links: [
+      ['Iniciar um projeto', '/contato/'],
+      ['WhatsApp', whatsapp],
+      ['E-mail', 'mailto:' + email],
+    ],
+  },
+  { label: 'Redes', links: Object.entries(social) },
+]
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'GR Web Solutions',
+  url: Astro.site,
+  logo: new URL('/gr.svg', Astro.site),
+  email,
+  sameAs: Object.values(social),
+  founder: { '@type': 'Person', name: 'Gabriel Rossetto' },
+}
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf9f6" />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/images/gr-social.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/gr.svg" />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin="anonymous" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)}></script>
+  </head>
+  <body id="topo">
+    <a class="skip" href="#conteudo">
+      Pular para o conteúdo
+    </a>
+    <header class="mast">
+      <div class="wrap header-row">
+        <Logo />
+        <nav id="site-nav" aria-label="Navegação principal">
+          {pages.map(([label, href]) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <a class="btn dark compact" href="/contato/">
+          Fale conosco <ArrowUpRight size={17} />
+        </a>
+        <button class="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+          <Menu />
+          <X />
+        </button>
+      </div>
+    </header>
+    <main id="conteudo">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        {contact && (
+          <div class="closing">
+            <h2>
+              Tem um projeto <em>em mente?</em>
+            </h2>
+            <a href="/contato/" class="btn white">
+              Iniciar um projeto <ArrowRight size={19} />
+            </a>
+          </div>
+        )}
+        <div class="footer-links">
+          <Logo />
+          {groups.map((group) => (
+            <div>
+              <h3>{group.label}</h3>
+              {group.links.map(([label, href]) => (
+                <a href={href}>{label}</a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div class="fine">
+          <span>© {new Date().getFullYear()} GR Web Solutions</span>
+          <a href="/privacidade/">Privacidade</a>
+          <Analytics />
+          <a class="up" href="#topo" aria-label="Voltar ao topo">
+            <ArrowUp size={17} />
+          </a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle')!
+      const nav = document.querySelector('#site-nav')!
+      function setMenu(open: boolean) {
+        toggle.setAttribute('aria-expanded', String(open))
+        nav.classList.toggle('open', open)
+      }
+      toggle.onclick = (event) => {
+        const opening = !nav.classList.contains('open')
+        setMenu(opening)
+        if (opening && event.detail === 0) nav.querySelector('a')?.focus()
+      }
+      document.addEventListener('click', (event) => {
+        if (!toggle.contains(event.target as Node)) setMenu(false)
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && nav.classList.contains('open')) {
+          setMenu(false)
+          toggle.focus()
+        }
+      })
+      document.addEventListener('focusin', (event) => {
+        if (!(event.target as Element).closest('.mast')) setMenu(false)
+      })
+    </script>
+  </body>
+</html>
